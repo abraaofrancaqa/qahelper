@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS members (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  role TEXT,
+  summary TEXT,
+  active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE daily_logs ADD COLUMN IF NOT EXISTS member_notes JSONB NOT NULL DEFAULT '{}'::jsonb;

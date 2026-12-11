@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QAHelper</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#4f46e5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161c; --card:#1d2029; --text:#e8eaf0; --muted:#9aa1b2; --line:#2c3040; --accent:#818cf8; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; }
+  aside { width:220px; background:var(--card); border-right:1px solid var(--line); padding:16px; flex-shrink:0; }
+  aside h1 { margin:0 0 12px; font-size:20px; }
+  aside h4 { margin:14px 0 4px; font-size:12px; text-transform:uppercase; color:var(--muted); }
+  aside a { display:block; padding:6px 8px; border-radius:6px; color:var(--text); text-decoration:none; font-size:14px; cursor:pointer; }
+  aside a.on { background:var(--accent); color:#fff; }
+  main { flex:1; padding:20px; min-width:0; }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .bar h2 { margin:0 auto 0 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+  input, select, textarea { width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--text); font:inherit; }
+  .bar select, .bar input { width:auto; }
+  button, .btn { padding:7px 12px; border:0; border-radius:6px; cursor:pointer; background:var(--accent); color:#fff; font:inherit; font-size:14px; text-decoration:none; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); padding:4px 8px; font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; background:var(--card); }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .scroll { overflow-x:auto; }
+  .act { white-space:nowrap; } .act button { margin:0 2px 2px 0; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; border:1px solid var(--line); margin:1px; }
+  .tag.OK { color:#16a34a; } .tag.NOK { color:#dc2626; } .tag.BLOQUEADO { color:#d97706; }
+  pre { white-space:pre-wrap; margin:4px 0; font-size:13px; }
+  small { color:var(--muted); }
+  dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); width:min(560px,94vw); padding:18px; }
+  dialog::backdrop { background:rgba(0,0,0,.5); }
+  label { display:block; margin-bottom:10px; font-size:13px; color:var(--muted); }
+  label > * { margin-top:3px; color:var(--text); }
+  @media (max-width:700px) { body { flex-direction:column; } aside { width:100%; } }
+  .blk { border:1px solid var(--line); border-radius:8px; margin:6px 0; padding:4px 10px; background:var(--card); }
+  .blk .blk { margin-left:8px; }
+  .blk > summary { cursor:pointer; font-weight:600; padding:4px 0; }
+</style>
+</head>
+<body>
+<aside><h1>QAHelper</h1><nav id="nav"></nav></aside>
+<main id="view"></main>
+<dialog id="dlg"><form id="frm"></form></dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const api = async (u, m = 'GET', b) => {
+  const r = await fetch('/api/' + u, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+  return r.status === 204 ? null : r.json();
+};
+const dt = (d) => (d ? new Date(d).toLocaleString('pt-BR') : '—');
+const today = () => new Date().toLocaleDateString('sv');
+const st = (s) => `<span class="tag ${s || ''}">${esc(s || '—')}</span>`;
+const pre = (s) => (s ? `<pre>${esc(s)}</pre>` : '');
+const opt = (rows, l, m) => rows.map((r) => ({ v: r.id, l: l(r), m: m ? r[m] : '' }));
+const so = (rows, l, cur) => rows.map((r) => `<option value="${r.id}" ${cur == r.id ? 'selected' : ''}>${esc(l(r))}</option>`).join('');
+const copy = async (t) => { try { await navigator.clipboard.writeText(t); alert('Copiado!'); } catch { prompt('Copie o texto:', t); } };
+const S = { m: '', s: '', v: '', run: false };
+const TYPES = ['Automação', 'Manual', 'Automação - Manual'];
+const V = {};
+let cur = 'cases';
+const render = () => V[cur]();
+
+/* ---------- Frame (modal) de formulário ---------- */
+function form(title, fields, init, save) {
+  const f = $('#frm');
+  f.innerHTML = `<h3 style="margin-top:0">${esc(title)}</h3>` + fields.map((x) => {
+    const val = init[x.k] ?? x.d ?? '';
+    let inp;
+    if (x.t === 'area') inp = `<textarea name="${x.k}" rows="${x.r || 3}">${esc(val)}</textarea>`;
+    else if (x.t === 'sel') inp = `<select name="${x.k}"><option value="">—</option>${x.o.map((o) =>
+      `<option value="${esc(o.v)}" data-m="${esc(o.m ?? '')}" ${String(val) === String(o.v) ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select>`;
+    else inp = `<input name="${x.k}" type="${x.t || 'text'}" value="${esc(x.t === 'date' ? String(val).slice(0, 10) : val)}">`;
+    return `<label>${esc(x.l)}${inp}</label>`;
+  }).join('') + `<div class="bar"><button type="submit">Salvar</button><button type="button" class="ghost" id="cx">Cancelar</button></div>`;
+  fields.filter((x) => x.dep).forEach((x) => {
+    const sync = () => {
+      const dv = f.elements[x.dep].value, sel = f.elements[x.k];
+      [...sel.options].forEach((o) => { o.hidden = !!(o.value && o.dataset.m && dv && o.dataset.m !== dv); });
+      if (sel.selectedOptions[0]?.hidden) sel.value = '';
+    };
+    f.elements[x.dep].onchange = sync; sync();
+  });
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    try { await save(Object.fromEntries(new FormData(f))); $('#dlg').close(); render(); } catch (err) { alert(err.message); }
+  };
+  $('#cx').onclick = () => $('#dlg').close();
+  $('#dlg').showModal();
+}
+
+/* ---------- Tabela e CRUD genéricos ---------- */
+const table = (cols, rows, extra = [], ro = false) => `<div class="scroll"><table><thead><tr>${cols.map((c) => `<th>${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>${
+  rows.map((r) => `<tr>${cols.map((c) => `<td>${c[1](r)}</td>`).join('')}<td class="act">${ro ? '' :
+    `<button class="ghost" data-e="${r.id}">Editar</button><button class="ghost" data-d="${r.id}">Excluir</button>`}${
+    extra.map((x, i) => `<button class="ghost" data-x="${i}" data-id="${r.id}">${x[0]}</button>`).join('')}</td></tr>`).join('')
+  || `<tr><td colspan="${cols.length + 1}">Nada por aqui ainda.</td></tr>`}</tbody></table></div>`;
+
+const wire = (rows, title, path, F, extra = [], tf = {}) => {
+  const by = (id) => rows.find((r) => r.id == id);
+  document.querySelectorAll('[data-e]').forEach((b) => b.onclick = async () => {
+    const r = by(b.dataset.e); form(title, await F(r), tf.init ? tf.init(r) : r, (v) => api(`${path}/${r.id}`, 'PUT', tf.out ? tf.out(v, r) : v));
+  });
+  document.querySelectorAll('[data-d]').forEach((b) => b.onclick = async () => {
+    if (!confirm('Excluir este registro?')) return;
+    try { await api(`${path}/${b.dataset.d}`, 'DELETE'); render(); } catch (e) { alert(e.message); }
+  });
+  document.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => extra[b.dataset.x][1](by(b.dataset.id)));
+};
+
+const crud = (title, path, cols, F, extra = [], flt = (r) => r) => async () => {
+  const rows = (await api(path)).filter(flt);
+  $('#view').innerHTML = `<div class="bar"><h2>${title}</h2><button id="new">Novo</button></div>` + table(cols, rows, extra);
+  $('#new').onclick = async () => form(title, await F({}), {}, (v) => api(path, 'POST', v));
+  wire(rows, title, path, F, extra);
+};
+
+const fhtml = (mods, subs) => `<select id="fm"><option value="">Todos os módulos</option>${so(mods, (m) => `${m.code} - ${m.name}`, S.m)}</select>
+  <select id="fs"><option value="">Todos os submódulos</option>${so(subs.filter((s) => !S.m || s.module_id == S.m), (s) => `${s.code} - ${s.name}`, S.s)}</select>`;
+const fbind = (re) => {
+  $('#fm').onchange = (e) => { S.m = e.target.value; S.s = ''; re(); };
+  $('#fs').onchange = (e) => { S.s = e.target.value; re(); };
+};
+
+/* ---------- Testes: casos ---------- */
+const CF = async (init) => {
+  const [mods, subs] = await Promise.all([api('modules'), api('submodules')]);
+  return [
+    ...(init.id ? [] : [
+      { k: 'module_id', l: 'Módulo', t: 'sel', o: opt(mods, (m) => `${m.code} - ${m.name}`) },
+      { k: 'submodule_id', l: 'Submódulo', t: 'sel', dep: 'module_id', o: opt(subs, (s) => `${s.code} - ${s.name}`, 'module_id') },
+    ]),
+    { k: 'title', l: 'Título' },
+    { k: 'description', l: 'Descrição', t: 'area' },
+    { k: 'gherkin', l: 'Gherkin', t: 'area', r: 7 },
+    { k: 'test_data', l: 'Massa de Dados', t: 'area' },
+    { k: 'type', l: 'Automação / Manual', t: 'sel', o: TYPES.map((t) => ({ v: t, l: t })), d: 'Manual' },
+  ];
+};
+
+V.cases = async () => {
+  const [mods, subs] = await Promise.all([api('modules'), api('submodules')]);
+  const rows = await api(`cases?module_id=${S.m}&submodule_id=${S.s}`);
+  $('#view').innerHTML = `<div class="bar"><h2>Casos de Teste</h2>${fhtml(mods, subs)}<a class="btn" href="/api/cases/export">Exportar CSV</a><button id="new">Novo caso</button></div>` +
+    table([
+      ['ID', (c) => `<b>${esc(c.code)}</b>`],
+      ['Título', (c) => `${esc(c.title)}${pre(c.description)}${c.gherkin ? `<details><summary>Gherkin</summary>${pre(c.gherkin)}</details>` : ''}${c.test_data ? `<details><summary>Massa de dados</summary>${pre(c.test_data)}</details>` : ''}`],
+      ['Módulo / Sub', (c) => `${esc(c.module)} / ${esc(c.submodule)}`],
+      ['Tipo', (c) => esc(c.type)],
+      ['Último resultado', (c) => st(c.last_status)],
+    ], rows);
+  fbind(V.cases);
+  $('#new').onclick = async () => form('Novo caso de teste', await CF({}), {}, (v) => api('cases', 'POST', v));
+  wire(rows, 'Editar caso de teste', 'cases', CF);
+};
+
+/* ---------- Testes: módulos e submódulos ---------- */
+V.modules = async () => {
+  const [mods, subs] = await Promise.all([api('modules'), api('submodules')]);
+  const MF = () => [{ k: 'name', l: 'Nome do módulo' }, { k: 'code', l: 'Sigla (ex.: PAG)' }];
+  const SF = (i) => [
+    { k: 'module_id', l: 'Módulo', t: 'sel', o: opt(mods, (m) => `${m.code} - ${m.name}`), d: i.module_id },
+    { k: 'name', l: 'Nome do submódulo' }, { k: 'code', l: 'Sigla (ex.: CRT)' },
+  ];
+  $('#view').innerHTML = `<div class="bar"><h2>Módulos</h2><button id="nm">Novo módulo</button><button id="ns">Novo submódulo</button></div>` +
+    table([
+      ['Sigla', (m) => `<b>${esc(m.code)}</b>`], ['Módulo', (m) => esc(m.name)],
+      ['Submódulos', (m) => subs.filter((s) => s.module_id == m.id).map((s) =>
+        `<span class="tag">${esc(s.code)} · ${esc(s.name)} <a href="#" data-se="${s.id}">✎</a> <a href="#" data-sd="${s.id}">✕</a></span>`).join(' ') || '—'],
+    ], mods);
+  $('#nm').onclick = () => form('Novo módulo', MF(), {}, (v) => api('modules', 'POST', v));
+  $('#ns').onclick = () => form('Novo submódulo', SF({}), {}, (v) => api('submodules', 'POST', v));
+  wire(mods, 'Editar módulo', 'modules', MF);
+  document.querySelectorAll('[data-se]').forEach((a) => a.onclick = (e) => {
+    e.preventDefault(); const s = subs.find((x) => x.id == a.dataset.se);
+    form('Editar submódulo', SF(s), s, (v) => api('submodules/' + s.id, 'PUT', v));
+  });
+  document.querySelectorAll('[data-sd]').forEach((a) => a.onclick = async (e) => {
+    e.preventDefault();
+    if (confirm('Excluir submódulo?')) { try { await api('submodules/' + a.dataset.sd, 'DELETE'); render(); } catch (x) { alert(x.message); } }
+  });
+};
+
+/* ---------- Testes: execução ---------- */
+V.exec = async () => {
+  const [mods, subs, vers] = await Promise.all([api('modules'), api('submodules'), api('versions')]);
+  const rows = S.run ? await api(`cases?module_id=${S.m}&submodule_id=${S.s}`) : [];
+  $('#view').innerHTML = `<div class="bar"><h2>Execução de Testes</h2></div>
+    <div class="card bar"><select id="ev"><option value="">Versão…</option>${so(vers, (v) => v.name, S.v)}</select>${fhtml(mods, subs)}<button id="ld">Carregar casos</button></div>` +
+    (S.run ? `<div class="scroll"><table><tr><th>ID</th><th>Título</th><th>Tipo</th><th>Resultado</th><th>Obs.</th></tr>${rows.map((c) =>
+      `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${esc(c.type)}</td>
+       <td><select data-c="${c.id}"><option value="">—</option><option>OK</option><option>NOK</option><option>BLOQUEADO</option></select></td>
+       <td><input data-n="${c.id}"></td></tr>`).join('') || '<tr><td colspan="5">Nenhum caso nesse filtro.</td></tr>'}</table></div>
+       <p><button id="go">Registrar execução</button></p>` : '');
+  fbind(V.exec);
+  $('#ev').onchange = (e) => { S.v = e.target.value; };
+  $('#ld').onclick = () => { S.v = $('#ev').value; S.run = true; V.exec(); };
+  if (S.run) $('#go').onclick = async () => {
+    S.v = $('#ev').value;
+    if (!S.v) return alert('Selecione a versão testada.');
+    const results = [...document.querySelectorAll('[data-c]')].filter((s) => s.value)
+      .map((s) => ({ case_id: s.dataset.c, status: s.value, notes: document.querySelector(`[data-n="${s.dataset.c}"]`).value }));
+    if (!results.length) return alert('Marque o resultado de ao menos um caso.');
+    try { await api('executions', 'POST', { version_id: S.v, results }); alert(`${results.length} resultado(s) registrado(s).`); S.run = false; V.exec(); } catch (e) { alert(e.message); }
+  };
+};
+
+V.versions = crud('Versões', 'versions', [['Versão', (v) => `<b>${esc(v.name)}</b>`], ['Cadastrada em', (v) => dt(v.created_at)]],
+  () => [{ k: 'name', l: 'Versão (ex.: 1.4.2)' }]);
+
+/* ---------- Atividades ---------- */
+const ACOLS = [
+  ['Título', (a) => `<b>${esc(a.title)}</b>${pre(a.description)}`], ['Status', (a) => `<span class="tag">${esc(a.status)}</span>`],
+  ['Conclusão', (a) => pre(a.conclusion) || '—'], ['Finalizada em', (a) => dt(a.finished_at)],
+];
+const AF = () => [
+  { k: 'title', l: 'Título' }, { k: 'description', l: 'Descrição', t: 'area' },
+  { k: 'status', l: 'Status', t: 'sel', o: ['Pendente', 'Em execução', 'Finalizada'].map((s) => ({ v: s, l: s })), d: 'Pendente' },
+  { k: 'conclusion', l: 'Conclusão', t: 'area' },
+];
+const AX = [
+  ['Iniciar', (a) => api('activities/' + a.id, 'PUT', { status: 'Em execução' }).then(render)],
+  ['Finalizar', (a) => { const c = prompt('Conclusão da atividade:'); if (c !== null) api('activities/' + a.id, 'PUT', { status: 'Finalizada', conclusion: c }).then(render); }],
+];
+V.act = crud('Cadastro de Atividades', 'activities', ACOLS, AF, AX);
+V.actrun = crud('Atividades em Execução', 'activities', ACOLS, AF, AX, (a) => a.status === 'Em execução');
+
+/* ---------- Anotações: bugs ---------- */
+const c_ = (v) => v || '';
+const bugText = (b) => `Bug Report\nSteps:\n${c_(b.steps)}\n\nResultado Esperado:\n${c_(b.expected)}\nResultado obtido:\n${c_(b.obtained)}\nObservações:\n${c_(b.notes)}\nLink APK:\n${c_(b.apk_link)}\nDados utilizados:\n${c_(b.data_used)}\nModelo Dispositivo:\n${c_(b.device_model)}\nTamanho Tela:\n${c_(b.screen_size)}\nSistema de Navegação:\n${c_(b.nav_system)}`;
+const valText = (b) => `Bug Validator\nStatus: ${c_(b.val_status)}\n\nResultado Esperado:\n- Ao realizar os testes e validação do bug corrigido, foi atestado que a correção para o bug se aplica como: ${c_(b.val_result)}\n- E ao realizar os testes foi constatado que o comportamento obedece a regra ao qual foi submetida e ao seguinte cenário: ${c_(b.val_scenario)}`;
+
+V.bugs = async () => {
+  const vers = await api('versions');
+  const vn = (id) => vers.find((v) => v.id == id)?.name || '—';
+  const BF = () => [
+    { k: 'title', l: 'Título do bug' }, { k: 'version_id', l: 'Versão', t: 'sel', o: opt(vers, (v) => v.name) },
+    { k: 'steps', l: 'Steps', t: 'area', r: 5, d: '1. \n2. \n3. ' },
+    { k: 'expected', l: 'Resultado Esperado', t: 'area' }, { k: 'obtained', l: 'Resultado obtido', t: 'area' },
+    { k: 'notes', l: 'Observações', t: 'area' }, { k: 'apk_link', l: 'Link APK' }, { k: 'data_used', l: 'Dados utilizados' },
+    { k: 'device_model', l: 'Modelo Dispositivo' }, { k: 'screen_size', l: 'Tamanho Tela' }, { k: 'nav_system', l: 'Sistema de Navegação' },
+  ];
+  return crud('Report de Bugs', 'bugs', [
+    ['#', (b) => b.id], ['Bug', (b) => `<b>${esc(b.title)}</b>`], ['Versão', (b) => esc(vn(b.version_id))],
+    ['Dispositivo', (b) => esc(b.device_model)], ['Validação', (b) => st(b.val_result)],
+  ], BF, [['Copiar template', (b) => copy(bugText(b))]])();
+};
+
+V.val = async () => {
+  const [bugs, vers] = await Promise.all([api('bugs'), api('versions')]);
+  const vn = (id) => vers.find((v) => v.id == id)?.name || '—';
+  const VF = () => [
+    { k: 'val_status', l: 'Status', t: 'sel', o: ['OK', 'NOK'].map((s) => ({ v: s, l: s })) },
+    { k: 'val_result', l: 'Correção do bug', t: 'sel', o: ['APROVADA', 'REPROVADA'].map((s) => ({ v: s, l: s })) },
+    { k: 'val_scenario', l: 'Cenário validado', t: 'area', r: 5 },
+  ];
+  const X = [['Validar', (b) => form('Bug Validator', VF(), b, (v) => api('bugs/' + b.id, 'PUT', v))], ['Copiar template', (b) => copy(valText(b))]];
+  $('#view').innerHTML = `<div class="bar"><h2>Bug Validator</h2></div>` + table([
+    ['#', (b) => b.id], ['Bug', (b) => `<b>${esc(b.title)}</b>`], ['Versão', (b) => esc(vn(b.version_id))],
+    ['Status', (b) => st(b.val_status)], ['Correção', (b) => st(b.val_result)], ['Cenário', (b) => pre(b.val_scenario)],
+  ], bugs, X, true);
+  wire(bugs, '', 'bugs', null, X);
+};
+
+/* ---------- Dashboard ---------- */
+V.dash = async () => {
+  const d = await api('dashboard');
+  $('#view').innerHTML = `<div class="bar"><h2>Dashboard</h2></div>
+    <div class="card"><h3 style="margin-top:0">Atividades em execução (${d.activities.length})</h3>${
+      d.activities.map((a) => `<p><b>${esc(a.title)}</b><br><small>Criada em ${dt(a.created_at)}</small>${pre(a.description)}</p>`).join('') || '<p>Nenhuma atividade em execução.</p>'}</div>
+    <div class="card"><h3 style="margin-top:0">Últimas execuções por versão</h3>${table([
+      ['Versão', (v) => `<b>${esc(v.name)}</b>`], ['Último registro', (v) => dt(v.last_run)], ['OK', (v) => v.ok], ['NOK', (v) => v.nok],
+      ['Bloqueado', (v) => v.blocked], ['Total', (v) => v.total], ['Aprovação', (v) => `${Math.round(v.ok * 100 / v.total)}%`],
+    ], d.versions, [], true)}</div>
+    <div class="card"><h3 style="margin-top:0">Últimos resultados registrados</h3>${table([
+      ['Quando', (r) => dt(r.executed_at)], ['Caso', (r) => `${esc(r.code)} - ${esc(r.title)}`], ['Versão', (r) => esc(r.version)], ['Resultado', (r) => st(r.status)],
+    ], d.runs, [], true)}</div>`;
+};
+
+/* ---------- Membros do time ---------- */
+V.members = crud('Membros do Time', 'members', [
+  ['Nome', (m) => `<b>${esc(m.name)}</b>`], ['Função', (m) => esc(m.role)], ['Resumo', (m) => pre(m.summary)], ['Ativo', (m) => (m.active ? 'Sim' : 'Não')],
+], () => [
+  { k: 'name', l: 'Nome' }, { k: 'role', l: 'Função' }, { k: 'summary', l: 'Resumo do membro', t: 'area', r: 4 },
+  { k: 'active', l: 'Ativo', t: 'sel', o: [{ v: 'true', l: 'Sim' }, { v: 'false', l: 'Não' }], d: 'true' },
+]);
+
+/* ---------- Anotações em blocos: ANO > MÊS > DATA (decrescente) ---------- */
+const MESES = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+const dmy = (d) => String(d).slice(0, 10).split('-').reverse().join('-');
+const btns = (id) => `<button class="ghost" data-e="${id}">Editar</button><button class="ghost" data-d="${id}">Excluir</button>`;
+const grouped = (rows, dateOf, card) => {
+  const t = {};
+  rows.forEach((r) => { const d = dateOf(r).slice(0, 10), [y, m] = d.split('-'); (((t[y] ||= {})[m] ||= {})[d] ||= []).push(r); });
+  const ks = (o) => Object.keys(o).sort().reverse();
+  return ks(t).map((y, i) => `<details class="blk" ${i ? '' : 'open'}><summary>${y}</summary>${ks(t[y]).map((m, j) =>
+    `<details class="blk" ${i || j ? '' : 'open'}><summary>${m} ${MESES[+m - 1]}</summary>${ks(t[y][m]).map((d, k) =>
+      `<details class="blk" ${i || j || k ? '' : 'open'}><summary>${dmy(d)}</summary>${t[y][m][d].map(card).join('')}</details>`).join('')}</details>`).join('')}</details>`).join('');
+};
+
+// 09:00 do último dia útil (antes de hoje; segunda volta para sexta)
+const cutoff = () => {
+  const d = new Date(); d.setHours(9, 0, 0, 0);
+  do { d.setDate(d.getDate() - 1); } while ([0, 6].includes(d.getDay()));
+  return d;
+};
+
+V.logs = async () => {
+  const cut = cutoff();
+  const [logs, members, fin] = await Promise.all([
+    api('daily_logs'), api('members'), api('activities/finished?since=' + encodeURIComponent(cut.toISOString())),
+  ]);
+  const team = members.filter((m) => m.active);
+  const mn = (id) => members.find((m) => m.id == id)?.name || '(membro removido)';
+  const pre0 = fin.length
+    ? `Atividades concluídas desde ${cut.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}:\n` +
+      fin.map((a) => `- ${a.title}${a.conclusion ? ` — ${a.conclusion}` : ''}`).join('\n') + '\n\n'
+    : '';
+  const LF = () => [
+    { k: 'log_date', l: 'Data', t: 'date', d: today() },
+    { k: 'content', l: 'Registro (o que eu fiz)', t: 'area', r: 8 },
+    ...team.map((m) => ({ k: 'mn_' + m.id, l: `Resumo — ${m.name}`, t: 'area', r: 2 })),
+  ];
+  const flat = (l) => ({ ...l, ...Object.fromEntries(Object.entries(l.member_notes || {}).map(([i, t]) => ['mn_' + i, t])) });
+  const pack = (v, r = {}) => {
+    const member_notes = { ...(r.member_notes || {}) };
+    Object.keys(v).filter((k) => k.startsWith('mn_')).forEach((k) => { v[k].trim() ? (member_notes[k.slice(3)] = v[k]) : delete member_notes[k.slice(3)]; delete v[k]; });
+    return { ...v, member_notes };
+  };
+  $('#view').innerHTML = `<div class="bar"><h2>Registros Diários</h2><button id="new">Novo registro</button></div>` +
+    (grouped(logs, (l) => l.log_date, (l) => `<div class="card">${pre(l.content)}${
+      Object.entries(l.member_notes || {}).map(([i, t]) => `<p><b>${esc(mn(i))}</b>${pre(t)}</p>`).join('')}<div>${btns(l.id)}</div></div>`)
+      || '<p>Nenhum registro ainda.</p>');
+  $('#new').onclick = () => form('Novo registro', LF().map((f) => (f.k === 'content' ? { ...f, d: pre0 } : f)), {}, (v) => api('daily_logs', 'POST', pack(v)));
+  wire(logs, 'Editar registro', 'daily_logs', LF, [], { init: flat, out: pack });
+};
+
+V.notes = async () => {
+  const rows = await api('notes');
+  const NF = () => [{ k: 'title', l: 'Título' }, { k: 'content', l: 'Anotação', t: 'area', r: 8 }];
+  $('#view').innerHTML = `<div class="bar"><h2>Anotações Avulsas</h2><button id="new">Nova anotação</button></div>` +
+    (grouped(rows, (n) => new Date(n.created_at).toLocaleDateString('sv'), (n) =>
+      `<div class="card"><b>${esc(n.title)}</b>${pre(n.content)}<small>${dt(n.created_at)}</small><div>${btns(n.id)}</div></div>`)
+      || '<p>Nenhuma anotação ainda.</p>');
+  $('#new').onclick = () => form('Nova anotação', NF(), {}, (v) => api('notes', 'POST', v));
+  wire(rows, 'Editar anotação', 'notes', NF);
+};
+
+/* ---------- Relatórios ---------- */
+V.rep = async () => {
+  const [vers, bugs] = await Promise.all([api('versions'), api('reports/bugs')]);
+  const groups = bugs.reduce((g, b) => ((g[b.version] ||= []).push(b), g), {});
+  $('#view').innerHTML = `<div class="bar"><h2>Relatórios</h2></div>
+    <div class="card"><h3 style="margin-top:0">Relatório de execução</h3>
+      <select id="rv" style="max-width:240px"><option value="">Selecione a versão…</option>${so(vers, (v) => v.name)}</select><div id="re"></div></div>
+    <div class="card"><h3 style="margin-top:0">Bugs por versão <small>(somente versões com execução registrada)</small></h3>${
+      Object.entries(groups).map(([v, list]) => `<h4>Versão ${esc(v)} — ${list.length} bug(s)</h4>` + table([
+        ['#', (b) => b.id], ['Bug', (b) => esc(b.title)], ['Dispositivo', (b) => esc(b.device_model)], ['Validação', (b) => st(b.val_result)],
+      ], list, [], true)).join('') || '<p>Nenhum bug em versões testadas.</p>'}</div>`;
+  $('#rv').onchange = async (e) => {
+    if (!e.target.value) return ($('#re').innerHTML = '');
+    const r = await api('reports/execution?version_id=' + e.target.value);
+    const n = (s) => r.filter((x) => x.status === s).length;
+    $('#re').innerHTML = `<p>${st('OK')} ${n('OK')} &nbsp; ${st('NOK')} ${n('NOK')} &nbsp; ${st('BLOQUEADO')} ${n('BLOQUEADO')} &nbsp;·&nbsp; Total: ${r.length} &nbsp;·&nbsp; Aprovação: ${r.length ? Math.round(n('OK') * 100 / r.length) : 0}%</p>` +
+      table([['ID', (x) => esc(x.code)], ['Título', (x) => esc(x.title)], ['Módulo / Sub', (x) => `${esc(x.module)} / ${esc(x.submodule)}`],
+        ['Resultado', (x) => st(x.status)], ['Obs.', (x) => esc(x.notes)], ['Executado em', (x) => dt(x.executed_at)]], r, [], true);
+  };
+};
+
+/* ---------- Navegação ---------- */
+const NAV = [
+  ['Início', [['dash', 'Dashboard']]],
+  ['Testes', [['cases', 'Casos de Teste'], ['modules', 'Módulos'], ['exec', 'Execução de Testes'], ['versions', 'Versões']]],
+  ['Atividades', [['act', 'Cadastro'], ['actrun', 'Em execução']]],
+  ['Anotações', [['bugs', 'Report de Bugs'], ['val', 'Bug Validator'], ['logs', 'Registros Diários'], ['notes', 'Anotações Avulsas']]],
+  ['Time', [['members', 'Membros']]],
+  ['Relatórios', [['rep', 'Execução e Bugs']]],
+];
+$('#nav').innerHTML = NAV.map(([g, items]) => `<h4>${g}</h4>` + items.map(([k, l]) => `<a data-k="${k}">${l}</a>`).join('')).join('');
+document.querySelectorAll('#nav a').forEach((a) => a.onclick = () => {
+  cur = a.dataset.k;
+  document.querySelectorAll('#nav a').forEach((x) => x.classList.toggle('on', x === a));
+  render();
+});
+document.querySelector('#nav a').click();
+</script>
+</body>
+</html>

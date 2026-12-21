@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { MODULOS } from "../routes/modules";
 
 const CHAVE = "qahelper.sidebar.fechados";
@@ -32,12 +32,29 @@ export function Sidebar() {
     if (atual) setFechados((f) => (f.includes(atual.path) ? f.filter((p) => p !== atual.path) : f));
   }, [pathname]);
 
+  const todosFechados = MODULOS.every((m) => fechados.includes(m.path));
+
   const alternar = (path: string) =>
     setFechados((f) => (f.includes(path) ? f.filter((p) => p !== path) : [...f, path]));
 
+  const alternarTodos = () => setFechados(todosFechados ? [] : MODULOS.map((m) => m.path));
+
+  const rotuloTodos = todosFechados ? "Expandir todos os módulos" : "Recolher todos os módulos";
+
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-r border-rail-line bg-rail md:flex">
-      <div className="px-5 py-4 text-lg font-semibold text-white">QAHelper</div>
+      <div className="flex items-center justify-between px-5 py-4">
+        <span className="text-lg font-semibold text-white">QAHelper</span>
+        <button
+          type="button"
+          onClick={alternarTodos}
+          title={rotuloTodos}
+          aria-label={rotuloTodos}
+          className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-white/5 hover:text-neutral-200"
+        >
+          {todosFechados ? <ChevronsUpDown className="h-4 w-4" /> : <ChevronsDownUp className="h-4 w-4" />}
+        </button>
+      </div>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-6" aria-label="Módulos">
         {MODULOS.map((m) => {

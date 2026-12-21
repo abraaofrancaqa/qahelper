@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "../layouts/AppLayout";
 import { ModuloPlaceholder } from "../pages/ModuloPlaceholder";
+import { SistemasPage } from "../pages/extras/SistemasPage";
 import { MODULOS } from "./modules";
 
 export function AppRoutes() {
@@ -8,6 +9,10 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/inicio/dashboard" replace />} />
+
+        {/* Telas implementadas (mais específicas que o placeholder do módulo) */}
+        <Route path="/extras/sistemas" element={<SistemasPage />} />
+
         {MODULOS.map((m) => (
           <Route key={m.path} path={`${m.path}/*`} element={<ModuloPlaceholder />} />
         ))}

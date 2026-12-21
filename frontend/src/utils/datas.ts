@@ -9,3 +9,9 @@ export function formatarData(iso: string | null | undefined): string {
 export function hojeIso(): string {
   return new Date().toLocaleDateString("en-CA");
 }
+
+/** Instante ISO (UTC) -> "20/12/2026 14:35" no fuso local. */
+export function formatarDataHora(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}

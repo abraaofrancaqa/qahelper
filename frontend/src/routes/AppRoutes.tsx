@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "../layouts/AppLayout";
 import { ModuloPlaceholder } from "../pages/ModuloPlaceholder";
+import { AnotacoesAvulsasPage } from "../pages/anotacoes/AnotacoesAvulsasPage";
 import { AmbientesPage } from "../pages/extras/AmbientesPage";
 import { MembrosPage } from "../pages/extras/MembrosPage";
 import { SistemasPage } from "../pages/extras/SistemasPage";
@@ -18,6 +19,7 @@ export function AppRoutes() {
         <Route path="/extras/versoes" element={<VersoesPage />} />
         <Route path="/extras/membros" element={<MembrosPage />} />
         <Route path="/extras/ambientes" element={<AmbientesPage />} />
+        <Route path="/anotacoes/avulsas" element={<AnotacoesAvulsasPage />} />
 
         {MODULOS.map((m) => (
           <Route key={m.path} path={`${m.path}/*`} element={<ModuloPlaceholder />} />

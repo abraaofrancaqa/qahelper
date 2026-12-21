@@ -18,3 +18,10 @@ cd frontend
 yarn install
 yarn dev        # http://localhost:5173, com proxy de /api para o back
 ```
+## Documetação das funcionalidades e links entre as features desenvolvida e organizada pelo Obsidian
+A documentação e dados gerais do projeto estão no seguinte diretório dentro do projeto
+```
+docs/QAHelper
+```
+
+Onde tem a extrema parte de cobertura das regras e features do sistema

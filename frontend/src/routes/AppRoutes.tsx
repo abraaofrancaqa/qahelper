@@ -15,7 +15,10 @@ export function AppRoutes() {
         {/* Telas implementadas (mais específicas que o placeholder do módulo) */}
         <Route path="/extras/sistemas" element={<SistemasPage />} />
         <Route path="/extras/versoes" element={<VersoesPage />} />
+<<<<<<< HEAD
         <Route path="/extras/membros" element={<MembrosPage />} />
+=======
+>>>>>>> a2375953953c07344e4c0296a1b3ea024128cf8f
 
         {MODULOS.map((m) => (
           <Route key={m.path} path={`${m.path}/*`} element={<ModuloPlaceholder />} />

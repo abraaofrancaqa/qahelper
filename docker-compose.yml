@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: qahelper-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-qahelper}
+      POSTGRES_USER: ${POSTGRES_USER:-qahelper}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - qahelper_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qahelper} -d ${POSTGRES_DB:-qahelper}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: qahelper-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-qahelper}
+      DB_USER: ${POSTGRES_USER:-qahelper}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-http://localhost:2711}
+    volumes:
+      - qahelper_data:/app/data
+
+  frontend:
+    build: ./frontend
+    container_name: qahelper-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "2711:80"
+
+volumes:
+  qahelper_pgdata:
+  qahelper_data:

@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "módulos/1 Inicio/Dashboard.md",
+                "file": "00-QA-Helper-Visao-Geral.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Dashboard"
+              "title": "00-QA-Helper-Visao-Geral"
             }
           }
         ]
@@ -55,7 +55,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "Cadastro ",
+                "query": "",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -190,7 +190,9 @@
   },
   "active": "9358185588e4e61b",
   "lastOpenFiles": [
+    "TODO QAHelper.md",
     "00-QA-Helper-Visao-Geral.md",
+    "módulos/10 extras/Ambientes.md",
     "módulos/1 Inicio/Dashboard.md",
     "módulos/1 Inicio/Visao - Inicio.md",
     "módulos/9 integração/09-Integracoes-e-Automacao.md",
@@ -204,7 +206,6 @@
     "módulos/5 anotações/Visao - anotacoes.md",
     "módulos/5 anotações/Registros de Daily.md",
     "módulos/5 anotações/Anotações Avulsas.md",
-    "módulos/10 extras/Ambientes.md",
     "módulos/10 extras/Dispositivos.md",
     "módulos/10 extras/Membros do Time.md",
     "módulos/10 extras/Versões.md",
@@ -215,7 +216,6 @@
     "módulos/9 integração/APIs do Sistema.md",
     "módulos/2 testes/Ciclos de Testes.md",
     "módulos/3 bugs/Evidências & Logs vinculados.md",
-    "módulos/6 documentos/Visao - Documentos.md",
     "módulos/8 massa de dados",
     "módulos/3 bugs",
     "módulos/9 integração",

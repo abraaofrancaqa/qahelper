@@ -1,32 +1,50 @@
 services:
-  db:
+  postgres:
     image: postgres:16-alpine
+    container_name: qahelper-db
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: qahelper
-      POSTGRES_PASSWORD: qahelper
-      POSTGRES_DB: qahelper
+      POSTGRES_DB: ${POSTGRES_DB:-qahelper}
+      POSTGRES_USER: ${POSTGRES_USER:-qahelper}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qahelper_dev_pass}
+    ports:
+      - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - qahelper_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U qahelper"]
-      interval: 3s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qahelper} -d ${POSTGRES_DB:-qahelper}"]
+      interval: 5s
+      timeout: 5s
       retries: 10
 
   backend:
-    build: ./backend
-    environment:
-      DATABASE_URL: postgres://qahelper:qahelper@db:5432/qahelper
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: qahelper-backend
+    restart: unless-stopped
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-qahelper}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-qahelper}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-qahelper_dev_pass}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
 
   frontend:
-    build: ./frontend
-    ports:
-      - "8080:80"
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: qahelper-frontend
+    restart: unless-stopped
     depends_on:
       - backend
+    ports:
+      - "2711:80"
 
 volumes:
-  pgdata:
+  qahelper_pgdata:

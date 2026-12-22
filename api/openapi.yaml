@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: QA Helper API
+  version: 0.1.0
+  description: Contrato base da plataforma QA Helper para gestão do ciclo de vida de QA.
+servers:
+  - url: http://localhost:8080
+    description: Ambiente Local / Docker
+paths:
+  /api/health:
+    get:
+      tags:
+        - Infraestrutura
+      summary: Verifica o status da API e conexão base
+      responses:
+        "200":
+          description: Aplicação operacional
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP
+                  service:
+                    type: string
+                    example: qa-helper-backend
+                  timestamp:
+                    type: string
+                    format: date-time

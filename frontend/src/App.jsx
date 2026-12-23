@@ -7,6 +7,7 @@ import MembrosTimePage from './pages/MembrosTimePage';
 import AmbientesPage from './pages/AmbientesPage';
 import SistemasPage from './pages/SistemasPage';
 import VersoesPage from './pages/VersoesPage';
+import DispositivosPage from './pages/DispositivosPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -95,6 +96,15 @@ export default function App() {
     if (activeRoute.itemId === 'versoes') {
       return (
         <VersoesPage
+          filters={filters}
+          searchQuery={searchQuery}
+          onNavigateShortcut={handleNavigateShortcut}
+        />
+      );
+    }
+    if (activeRoute.itemId === 'dispositivos') {
+      return (
+        <DispositivosPage
           filters={filters}
           searchQuery={searchQuery}
           onNavigateShortcut={handleNavigateShortcut}

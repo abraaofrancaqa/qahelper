@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "módulos/10 extras/Versões.md",
+                "file": "módulos/10 extras/Dispositivos.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Versões"
+              "title": "Dispositivos"
             }
           }
         ]
@@ -193,6 +193,7 @@
   },
   "active": "9358185588e4e61b",
   "lastOpenFiles": [
+    "módulos/10 extras/Versões.md",
     "TODO QAHelper.md",
     "módulos/10 extras/Sistemas.md",
     "módulos/10 extras/Ambientes.md",
@@ -214,7 +215,6 @@
     "módulos/5 anotações/Registros de Daily.md",
     "módulos/5 anotações/Anotações Avulsas.md",
     "módulos/10 extras/Dispositivos.md",
-    "módulos/10 extras/Versões.md",
     "módulos/3 bugs/Listagem & Kanban de Bugs.md",
     "módulos/1 Inicio/01-Inicio.md",
     "módulos/9 integração/APIs do Sistema.md",

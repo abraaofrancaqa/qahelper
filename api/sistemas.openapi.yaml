@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info:
+  title: QA Helper — Sistemas API
+  version: 0.4.0
+paths:
+  /api/extras/sistemas:
+    get: { responses: { "200": { description: OK } } }
+    post: { responses: { "201": { description: Created }, "409": { description: Conflict } } }
+

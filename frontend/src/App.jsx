@@ -5,6 +5,7 @@ import TopHeader from './components/TopHeader';
 import ModulePlaceholder from './components/ModulePlaceholder';
 import MembrosTimePage from './pages/MembrosTimePage';
 import AmbientesPage from './pages/AmbientesPage';
+import SistemasPage from './pages/SistemasPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -69,6 +70,13 @@ export default function App() {
     }
   };
 
+  const handleNavigateShortcut = (targetItemId, sistemaId) => {
+    if (sistemaId) {
+      setFilters((prev) => ({ ...prev, sistema_id: String(sistemaId) }));
+    }
+    handleQuickAction(targetItemId);
+  };
+
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
@@ -79,6 +87,9 @@ export default function App() {
     }
     if (activeRoute.itemId === 'ambientes') {
       return <AmbientesPage />;
+    }
+    if (activeRoute.itemId === 'sistemas') {
+      return <SistemasPage onNavigateShortcut={handleNavigateShortcut} />;
     }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };

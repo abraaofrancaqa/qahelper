@@ -8,7 +8,7 @@
 	- [ ] Dispositivos
 	- [x] Membros do Time
 	- [x] Sistemas
-	- [ ] Versões
+	- [x] Versões
 - [ ] Atividades
 	- [ ] Visão e Base do módulo
 	- [ ] Minhas Atividades

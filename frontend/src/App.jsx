@@ -6,6 +6,7 @@ import ModulePlaceholder from './components/ModulePlaceholder';
 import MembrosTimePage from './pages/MembrosTimePage';
 import AmbientesPage from './pages/AmbientesPage';
 import SistemasPage from './pages/SistemasPage';
+import VersoesPage from './pages/VersoesPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -90,6 +91,15 @@ export default function App() {
     }
     if (activeRoute.itemId === 'sistemas') {
       return <SistemasPage onNavigateShortcut={handleNavigateShortcut} />;
+    }
+    if (activeRoute.itemId === 'versoes') {
+      return (
+        <VersoesPage
+          filters={filters}
+          searchQuery={searchQuery}
+          onNavigateShortcut={handleNavigateShortcut}
+        />
+      );
     }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };

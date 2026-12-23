@@ -1,13 +1,13 @@
 
-- [ ] Base 00
-	- [ ] Visão e Base do módulo
-- [ ] Extras
-	- [ ] Visão e Base do módulo
-	- [ ] Ambientes
+- [x] Base 00
+	- [x] Visão e Base do módulo
+- [x] Extras
+	- [x] Visão e Base do módulo
+	- [x] Ambientes
 	- [ ] Configurações
 	- [ ] Dispositivos
-	- [ ] Membros do Time
-	- [ ] Sistemas
+	- [x] Membros do Time
+	- [x] Sistemas
 	- [ ] Versões
 - [ ] Atividades
 	- [ ] Visão e Base do módulo

@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: QA Helper — Membros do Time API
+  version: 0.2.0
+paths:
+  /api/extras/membros:
+    get:
+      tags: [Extras — Membros do Time]
+      parameters:
+        - name: busca
+          in: query
+          schema: { type: string }
+        - name: papel
+          in: query
+          schema:
+            type: string
+            enum: [QA, QA_AUTOMATION, DEV, TECH_LEAD, PO_PM, STAKEHOLDER]
+        - name: ativo
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Lista de membros
+    post:
+      tags: [Extras — Membros do Time]
+      responses:
+        "201":
+          description: Membro criado
+        "409":
+          description: Duplicidade de e-mail ou nome + papel ativo
+  /api/extras/membros/ativos:
+    get:
+      tags: [Extras — Membros do Time]
+      responses:
+        "200":
+          description: Membros ativos ordenados por ID crescente
+  /api/extras/membros/{id}/status:
+    patch:
+      tags: [Extras — Membros do Time]
+      responses:
+        "200":
+          description: Status atualizado (inativação lógica)

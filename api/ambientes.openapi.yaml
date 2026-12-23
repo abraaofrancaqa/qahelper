@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: QA Helper — Ambientes API
+  version: 0.3.0
+paths:
+  /api/extras/ambientes:
+    get:
+      tags: [Extras — Ambientes]
+      parameters:
+        - name: sistemaId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: tipo
+          in: query
+          schema:
+            type: string
+            enum: [DEV, HMG, SANDBOX, PRD]
+        - name: ativo
+          in: query
+          schema: { type: boolean }
+        - name: busca
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Lista de ambientes
+    post:
+      tags: [Extras — Ambientes]
+      responses:
+        "201":
+          description: Ambiente criado
+        "400":
+          description: URL malformada ou segredo detectado
+        "409":
+          description: Código duplicado entre ambientes ativos do mesmo sistema
+  /api/extras/ambientes/ativos:
+    get:
+      tags: [Extras — Ambientes]
+      parameters:
+        - name: sistemaId
+          in: query
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Ambientes ativos disponíveis
+  /api/extras/ambientes/{id}/status:
+    patch:
+      tags: [Extras — Ambientes]
+      responses:
+        "200":
+          description: Status atualizado (inativação lógica)

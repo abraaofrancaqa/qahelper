@@ -3,10 +3,12 @@ import { MODULES } from './data/navigation';
 import Sidebar from './components/Sidebar';
 import TopHeader from './components/TopHeader';
 import ModulePlaceholder from './components/ModulePlaceholder';
+import MembrosTimePage from './pages/MembrosTimePage';
+import AmbientesPage from './pages/AmbientesPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
-  const [expandedModules, setExpandedModules] = useState({ inicio: true });
+  const [expandedModules, setExpandedModules] = useState({ inicio: true, extras: true });
   const [activeRoute, setActiveRoute] = useState({
     moduleId: MODULES[0].id,
     moduleLabel: MODULES[0].label,
@@ -71,6 +73,16 @@ export default function App() {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
+  const renderContent = () => {
+    if (activeRoute.itemId === 'membros-time') {
+      return <MembrosTimePage />;
+    }
+    if (activeRoute.itemId === 'ambientes') {
+      return <AmbientesPage />;
+    }
+    return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
+  };
+
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-[#F5F5F5]">
       <Sidebar
@@ -99,9 +111,7 @@ export default function App() {
           collapsed ? 'pl-[72px]' : 'pl-[280px]'
         }`}
       >
-        <div className="p-6">
-          <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />
-        </div>
+        <div className="p-6">{renderContent()}</div>
       </main>
     </div>
   );

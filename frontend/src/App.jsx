@@ -10,6 +10,7 @@ import VersoesPage from './pages/VersoesPage';
 import DispositivosPage from './pages/DispositivosPage';
 import ConfiguracoesPage from './pages/ConfiguracoesPage';
 import PontosAtencaoPage from './pages/PontosAtencaoPage';
+import MinhasAtividadesPage from './pages/MinhasAtividadesPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -124,6 +125,15 @@ export default function App() {
     }
     if (activeRoute.itemId === 'pontos-atencao') {
       return <PontosAtencaoPage filters={filters} />;
+    }
+    if (activeRoute.itemId === 'minhas-atividades') {
+      return (
+        <MinhasAtividadesPage
+          filters={filters}
+          searchQuery={searchQuery}
+          onNavigateShortcut={handleNavigateShortcut}
+        />
+      );
     }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };

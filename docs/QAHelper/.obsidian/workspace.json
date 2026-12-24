@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "módulos/4 atividades/Visao - Atividades.md",
+                "file": "TODO QAHelper.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Visao - Atividades"
+              "title": "TODO QAHelper"
             }
           }
         ]
@@ -193,6 +193,8 @@
   },
   "active": "9358185588e4e61b",
   "lastOpenFiles": [
+    "módulos/4 atividades/Pontos de atenção.md",
+    "módulos/4 atividades/Visao - Atividades.md",
     "módulos/4 atividades/04-Atividades.md",
     "TODO QAHelper.md",
     "00-QA-Helper-Visao-Geral.md",
@@ -207,10 +209,8 @@
     "módulos/1 Inicio/Dashboard.md",
     "módulos/1 Inicio/Visao - Inicio.md",
     "módulos/9 integração/09-Integracoes-e-Automacao.md",
-    "módulos/4 atividades/Pontos de atenção.md",
     "módulos/2 testes/Execução de Testes.md",
     "módulos/4 atividades/Minhas Atividades.md",
-    "módulos/4 atividades/Visao - Atividades.md",
     "módulos/5 anotações/05-Anotacoes.md",
     "módulos/5 anotações/Visao - anotacoes.md",
     "módulos/5 anotações/Registros de Daily.md",

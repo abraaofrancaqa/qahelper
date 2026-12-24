@@ -12,7 +12,7 @@
 - [ ] Atividades
 	- [x] Visão e Base do módulo
 	- [ ] Minhas Atividades
-	- [ ] Pontos de Atenção
+	- [x] Pontos de Atenção
 - [ ] Anotações
 	- [ ] Visão e Base do módulo
 	- [ ] Anotações Avulsas

@@ -9,6 +9,7 @@ import SistemasPage from './pages/SistemasPage';
 import VersoesPage from './pages/VersoesPage';
 import DispositivosPage from './pages/DispositivosPage';
 import ConfiguracoesPage from './pages/ConfiguracoesPage';
+import PontosAtencaoPage from './pages/PontosAtencaoPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -120,6 +121,9 @@ export default function App() {
           onNavigateShortcut={handleNavigateShortcut}
         />
       );
+    }
+    if (activeRoute.itemId === 'pontos-atencao') {
+      return <PontosAtencaoPage filters={filters} />;
     }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };

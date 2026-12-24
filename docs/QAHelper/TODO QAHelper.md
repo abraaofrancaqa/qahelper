@@ -4,13 +4,13 @@
 - [x] Extras
 	- [x] Visão e Base do módulo
 	- [x] Ambientes
-	- [ ] Configurações
-	- [ ] Dispositivos
+	- [x] Configurações
+	- [x] Dispositivos
 	- [x] Membros do Time
 	- [x] Sistemas
 	- [x] Versões
 - [ ] Atividades
-	- [ ] Visão e Base do módulo
+	- [x] Visão e Base do módulo
 	- [ ] Minhas Atividades
 	- [ ] Pontos de Atenção
 - [ ] Anotações

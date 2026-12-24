@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "módulos/10 extras/Dispositivos.md",
+                "file": "módulos/4 atividades/Visao - Atividades.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Dispositivos"
+              "title": "Visao - Atividades"
             }
           }
         ]
@@ -193,28 +193,28 @@
   },
   "active": "9358185588e4e61b",
   "lastOpenFiles": [
-    "módulos/10 extras/Versões.md",
+    "módulos/4 atividades/04-Atividades.md",
     "TODO QAHelper.md",
+    "00-QA-Helper-Visao-Geral.md",
+    "módulos/10 extras/Configurações.md",
+    "módulos/10 extras/Dispositivos.md",
+    "módulos/10 extras/Versões.md",
     "módulos/10 extras/Sistemas.md",
     "módulos/10 extras/Ambientes.md",
     "módulos/10 extras/Membros do Time.md",
     "módulos/10 extras/Visao - Extras.md",
-    "módulos/10 extras/Configurações.md",
     "módulos/10 extras/10-Configuracoes-e-Cadastros.md",
-    "00-QA-Helper-Visao-Geral.md",
     "módulos/1 Inicio/Dashboard.md",
     "módulos/1 Inicio/Visao - Inicio.md",
     "módulos/9 integração/09-Integracoes-e-Automacao.md",
     "módulos/4 atividades/Pontos de atenção.md",
     "módulos/2 testes/Execução de Testes.md",
     "módulos/4 atividades/Minhas Atividades.md",
-    "módulos/4 atividades/04-Atividades.md",
     "módulos/4 atividades/Visao - Atividades.md",
     "módulos/5 anotações/05-Anotacoes.md",
     "módulos/5 anotações/Visao - anotacoes.md",
     "módulos/5 anotações/Registros de Daily.md",
     "módulos/5 anotações/Anotações Avulsas.md",
-    "módulos/10 extras/Dispositivos.md",
     "módulos/3 bugs/Listagem & Kanban de Bugs.md",
     "módulos/1 Inicio/01-Inicio.md",
     "módulos/9 integração/APIs do Sistema.md",

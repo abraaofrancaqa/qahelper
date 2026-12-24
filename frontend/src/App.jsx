@@ -8,6 +8,7 @@ import AmbientesPage from './pages/AmbientesPage';
 import SistemasPage from './pages/SistemasPage';
 import VersoesPage from './pages/VersoesPage';
 import DispositivosPage from './pages/DispositivosPage';
+import ConfiguracoesPage from './pages/ConfiguracoesPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -111,12 +112,22 @@ export default function App() {
         />
       );
     }
+    if (activeRoute.itemId === 'configuracoes') {
+      return (
+        <ConfiguracoesPage
+          filters={filters}
+          searchQuery={searchQuery}
+          onNavigateShortcut={handleNavigateShortcut}
+        />
+      );
+    }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };
 
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-[#F5F5F5]">
       <Sidebar
+        modules={MODULES}
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}
         expandedModules={expandedModules}

@@ -13,6 +13,7 @@ import PontosAtencaoPage from './pages/PontosAtencaoPage';
 import MinhasAtividadesPage from './pages/MinhasAtividadesPage';
 import AnotacoesAvulsasPage from './pages/AnotacoesAvulsasPage';
 import RegistrosDailyPage from './pages/RegistrosDailyPage';
+import ModulosSubmodulosPage from './pages/ModulosSubmodulosPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -142,6 +143,9 @@ export default function App() {
     }
     if (activeRoute.itemId === 'registros-daily') {
       return <RegistrosDailyPage filters={filters} />;
+    }
+    if (activeRoute.itemId === 'modulos-submodulos') {
+      return <ModulosSubmodulosPage filters={filters} />;
     }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };

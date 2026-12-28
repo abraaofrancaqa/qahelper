@@ -13,15 +13,17 @@
 	- [x] Visão e Base do módulo
 	- [x] Minhas Atividades
 	- [x] Pontos de Atenção
-- [ ] Anotações
-	- [ ] Visão e Base do módulo
-	- [ ] Anotações Avulsas
-	- [ ] Registros de Daily
+- [x] Anotações
+	- [x] Visão e Base do módulo
+	- [x] Anotações Avulsas
+	- [x] Registros de Daily
 - [ ] Testes
 	- [ ] Visão e Base do módulo
 	- [ ] Módulos e SubMódulos
-	- [ ] CRUD Casos de Testes
 	- [ ] Casos de Testes
+	- [ ] Ciclo de Testes
+	- [ ] Execução de testes
+	- [ ] Checklist e suite de regressão
 - [ ] Massa de Dados
 	- [ ] Visão e Base do módulo
 	- [ ] Coleção e Payload

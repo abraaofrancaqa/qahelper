@@ -28,17 +28,17 @@ tags:
 Registrar os acompanhamentos diários da equipe de QA com pré-preenchimento automático dos membros ativos, inserção rápida de entregas e riscos, criação imediata de pontos de atenção críticos, **seleção lateral dos últimos bugs reportados via [[Termo de Reporte Bug]] para o bloco de pontos de report**, cópia para área de transferência e histórico navegável em blocos **`ANO → MÊS → DIA`**.
 
 ## Campos & Modelo de Dados
-| Campo | Tipo | Obrigatório | Regra / Observação |
-| :--- | :--- | :--- | :--- |
-| `id` | UUID / Long | Sim | Identificador único |
-| `data_referencia` | Date | Sim | Data da daily (chave para agrupamento `YYYY` / `MM` / `DD-MM-YYYY`) |
-| `sistema_id` | FK | Não | Vínculo opcional com [[Sistemas]] |
-| `versao_id` | FK | Não | Vínculo opcional com [[Versões]] |
-| `conteudo_md` | Markdown | Sim | Texto principal da daily (pré-preenchido com membros ativos) |
-| `atividades_ids` | Array / Join | Não | Atividades concluídas inseridas via botão **`Atividades`** |
-| `pontos_atencao_ids` | Array / Join | Não | Riscos/bloqueios inseridos ou criados rapidamente na daily |
-| `bugs_reportados_ids` | Array / Join | Não | IDs/códigos dos últimos bugs selecionados a partir de [[Termo de Reporte Bug]] |
-| `atualizado_em` | Timestamp | Sim | Última alteração |
+| Campo                 | Tipo         | Obrigatório | Regra / Observação                                                             |
+| :-------------------- | :----------- | :---------- | :----------------------------------------------------------------------------- |
+| `id`                  | UUID / Long  | Sim         | Identificador único                                                            |
+| `data_referencia`     | Date         | Sim         | Data da daily (chave para agrupamento `YYYY` / `MM` / `DD-MM-YYYY`)            |
+| `sistema_id`          | FK           | Não         | Vínculo opcional com [[Sistemas]]                                              |
+| `versao_id`           | FK           | Não         | Vínculo opcional com [[Versões]]                                               |
+| `conteudo_md`         | Markdown     | Sim         | Texto principal da daily (pré-preenchido com membros ativos)                   |
+| `atividades_ids`      | Array / Join | Não         | Atividades concluídas inseridas via botão **`Atividades`**                     |
+| `pontos_atencao_ids`  | Array / Join | Não         | Riscos/bloqueios inseridos ou criados rapidamente na daily                     |
+| `bugs_reportados_ids` | Array / Join | Não         | IDs/códigos dos últimos bugs selecionados a partir de [[Termo de Reporte Bug]] |
+| `atualizado_em`       | Timestamp    | Sim         | Última alteração                                                               |
 
 ## Regras de Negócio & Validações
 - **Pré-preenchimento de time:** ao abrir um novo registro via atalho global **`+ Registro de Daily`** ou na tela, o editor inicia com os membros ativos de [[Membros do Time]] ordenados por `id` no formato `- Nome (Função) - `.

@@ -12,6 +12,7 @@ import ConfiguracoesPage from './pages/ConfiguracoesPage';
 import PontosAtencaoPage from './pages/PontosAtencaoPage';
 import MinhasAtividadesPage from './pages/MinhasAtividadesPage';
 import AnotacoesAvulsasPage from './pages/AnotacoesAvulsasPage';
+import RegistrosDailyPage from './pages/RegistrosDailyPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -77,7 +78,7 @@ export default function App() {
   };
 
   const handleNavigateShortcut = (targetItemId, sistemaId) => {
-    if (sistemaId) {
+    if (sistemaId && sistemaId !== 'all') {
       setFilters((prev) => ({ ...prev, sistema_id: String(sistemaId) }));
     }
     handleQuickAction(targetItemId);
@@ -138,6 +139,9 @@ export default function App() {
     }
     if (activeRoute.itemId === 'anotacoes-avulsas') {
       return <AnotacoesAvulsasPage filters={filters} searchQuery={searchQuery} />;
+    }
+    if (activeRoute.itemId === 'registros-daily') {
+      return <RegistrosDailyPage filters={filters} />;
     }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };

@@ -43,6 +43,7 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
+      - postgres
     ports:
       - "2711:80"
 

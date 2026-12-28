@@ -9,20 +9,23 @@
 	- [x] Membros do Time
 	- [x] Sistemas
 	- [x] Versões
-- [ ] Atividades
+- [x] Atividades
 	- [x] Visão e Base do módulo
-	- [ ] Minhas Atividades
+	- [x] Minhas Atividades
 	- [x] Pontos de Atenção
 - [ ] Anotações
 	- [ ] Visão e Base do módulo
 	- [ ] Anotações Avulsas
 	- [ ] Registros de Daily
+- [ ] Testes
+	- [ ] Visão e Base do módulo
+	- [ ] Módulos e SubMódulos
+	- [ ] CRUD Casos de Testes
+	- [ ] Casos de Testes
 - [ ] Massa de Dados
 	- [ ] Visão e Base do módulo
 	- [ ] Coleção e Payload
 	- [ ] 
-- [ ] Testes
-	- [ ] Visão e Base do módulo
 - [ ] Documentos
 	- [ ] Visão e Base do módulo
 - [ ] Bugs

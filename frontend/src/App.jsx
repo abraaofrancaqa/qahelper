@@ -11,6 +11,7 @@ import DispositivosPage from './pages/DispositivosPage';
 import ConfiguracoesPage from './pages/ConfiguracoesPage';
 import PontosAtencaoPage from './pages/PontosAtencaoPage';
 import MinhasAtividadesPage from './pages/MinhasAtividadesPage';
+import AnotacoesAvulsasPage from './pages/AnotacoesAvulsasPage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -134,6 +135,9 @@ export default function App() {
           onNavigateShortcut={handleNavigateShortcut}
         />
       );
+    }
+    if (activeRoute.itemId === 'anotacoes-avulsas') {
+      return <AnotacoesAvulsasPage filters={filters} searchQuery={searchQuery} />;
     }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };

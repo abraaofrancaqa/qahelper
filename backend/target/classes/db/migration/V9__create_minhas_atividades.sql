@@ -16,9 +16,3 @@ CREATE INDEX IF NOT EXISTS idx_minhas_atividades_daily
 
 CREATE INDEX IF NOT EXISTS idx_minhas_atividades_filtros
     ON minhas_atividades(membro_id, sistema_id, versao_id, prioridade);
-
-ALTER TABLE minhas_atividades
-ALTER COLUMN membro_id DROP NOT NULL;
-
-CREATE INDEX IF NOT EXISTS idx_minhas_atividades_membro_id
-    ON minhas_atividades(membro_id);

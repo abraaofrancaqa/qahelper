@@ -18,9 +18,9 @@
 	- [x] Anotações Avulsas
 	- [x] Registros de Daily
 - [ ] Testes
-	- [ ] Visão e Base do módulo
-	- [ ] Módulos e SubMódulos
-	- [ ] Casos de Testes
+	- [x] Visão e Base do módulo
+	- [x] Módulos e SubMódulos
+	- [x] Casos de Testes
 	- [ ] Ciclo de Testes
 	- [ ] Execução de testes
 	- [ ] Checklist e suite de regressão

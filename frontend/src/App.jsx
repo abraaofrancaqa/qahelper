@@ -14,6 +14,8 @@ import MinhasAtividadesPage from './pages/MinhasAtividadesPage';
 import AnotacoesAvulsasPage from './pages/AnotacoesAvulsasPage';
 import RegistrosDailyPage from './pages/RegistrosDailyPage';
 import ModulosSubmodulosPage from './pages/ModulosSubmodulosPage';
+import CasosTestePage from './pages/CasosTestePage';
+import CiclosTestePage from './pages/CiclosTestePage';
 
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
@@ -146,6 +148,12 @@ export default function App() {
     }
     if (activeRoute.itemId === 'modulos-submodulos') {
       return <ModulosSubmodulosPage filters={filters} />;
+    }
+    if (activeRoute.itemId === 'casos-testes' || activeRoute.itemId === 'casos-de-teste') {
+      return <CasosTestePage filters={filters} searchQuery={searchQuery} />;
+    }
+    if (activeRoute.itemId === 'ciclos-testes') {
+      return <CiclosTestePage filters={filters} searchQuery={searchQuery} />;
     }
     return <ModulePlaceholder activeRoute={activeRoute} backendStatus={backendStatus} />;
   };
